@@ -1,9 +1,33 @@
 // 字库版本号：字库有改动就改一下，方便确认电视端用的是哪一版
-window.WORDS_VERSION = "2026-10-19";
+window.WORDS_VERSION = "2026-12-03";
 window.WORING = '版本所有@芯宇识字';
 // 幼儿园学的字
-// 天、门、方、头、北、雨、石、禾、牙、耳、毛、公、干、红、田、奶、包、电
 window.words_youeryuan = [
+    // 新增认字练习
+    { "word": "米", "pinyin": "mi", "tip": "🍚" },
+    { "word": "冬", "pinyin": "dong", "tip": "❄️" },
+    { "word": "爷", "pinyin": "ye", "tip": "👴" },
+    { "word": "鸟", "pinyin": "niao", "tip": "🐦" },
+    { "word": "云", "pinyin": "yun", "tip": "☁️" },
+    { "word": "羊", "pinyin": "yang", "tip": "🐑" },
+    { "word": "刀", "pinyin": "dao", "tip": "🔪" },
+    { "word": "车", "pinyin": "che", "tip": "🚗" },
+    { "word": "早", "pinyin": "zao", "tip": "🌅" },
+    { "word": "日", "pinyin": "ri", "tip": "☀️" },
+    { "word": "巾", "pinyin": "jin", "tip": "🧣" },
+    { "word": "古", "pinyin": "gu", "tip": "🏺" },
+    { "word": "肉", "pinyin": "rou", "tip": "🥩" },
+    { "word": "我", "pinyin": "wo", "tip": "🙋" },
+    { "word": "又", "pinyin": "you", "tip": "🔁" },
+    { "word": "年", "pinyin": "nian", "tip": "📅" },
+    { "word": "分", "pinyin": "fen", "tip": "✂️" },
+    { "word": "夏", "pinyin": "xia", "tip": "🏖️" },
+    { "word": "长", "pinyin": "chang", "tip": "📏" },
+    { "word": "春", "pinyin": "chun", "tip": "🌸" },
+    { "word": "色", "pinyin": "se", "tip": "🎨" },
+    { "word": "开", "pinyin": "kai", "tip": "🔓" },
+    { "word": "正", "pinyin": "zheng", "tip": "✅" },
+    { "word": "在", "pinyin": "zhai", "tip": "📍" },
     { "word": "万", "pinyin": "wan", "tip": "🔢" },
     { "word": "马", "pinyin": "ma", "tip": "🐴" },
     { "word": "丁", "pinyin": "ding", "tip": "📌" },
@@ -29,8 +53,6 @@ window.words_youeryuan = [
     { "word": "奶", "pinyin": "na", "tip": "👵" },
     { "word": "包", "pinyin": "bao", "tip": "👜" },
     { "word": "电", "pinyin": "dian", "tip": "⚡" },
-    { "word": "长颈鹿", "pinyin": "giraffe", "tip": "🦒" },
-    { "word": "斑马", "pinyin": "zerbera", "tip": "🦓" },
     { "word": "郭", "pinyin": "guo", "tip": "郭" },
     { "word": "儿", "pinyin": "er", "tip": "👶" },
     { "word": "芯", "pinyin": "xin", "tip": "👶" },
@@ -58,6 +80,36 @@ window.words_youeryuan = [
     { "word": "七", "pinyin": "qi", "tip": "7️⃣" },
     { "word": "八", "pinyin": "ba", "tip": "8️⃣" },
     { "word": "四", "pinyin": "si", "tip": "4️⃣" },
+    // 数字
+    { "word": "一", "pinyin": "yi", "tip": "1️⃣" },
+    { "word": "二", "pinyin": "er", "tip": "2️⃣" },
+    // 方位和大小
+    { "word": "上", "pinyin": "shang", "tip": "⬆️" },
+    { "word": "右", "pinyin": "you", "tip": "👉" },
+    { "word": "大", "pinyin": "da", "tip": "🐘" },
+    { "word": "小", "pinyin": "xiao", "tip": "🐜" },
+    // 身体
+    { "word": "手", "pinyin": "shou", "tip": "✋" },
+    { "word": "足", "pinyin": "zu", "tip": "🦶" },
+    { "word": "目", "pinyin": "mu", "tip": "👁️" },
+    { "word": "心", "pinyin": "xin", "tip": "❤️" },
+    // 自然
+    { "word": "月", "pinyin": "yue", "tip": "🌙" },
+    { "word": "山", "pinyin": "shan", "tip": "⛰️" },
+    { "word": "木", "pinyin": "mu", "tip": "🪵" },
+    { "word": "火", "pinyin": "huo", "tip": "🔥" },
+    { "word": "花", "pinyin": "hua", "tip": "🌸" },
+    { "word": "草", "pinyin": "cao", "tip": "🌿" },
+    // 动物
+    { "word": "牛", "pinyin": "niu", "tip": "🐮" },
+    { "word": "鱼", "pinyin": "yu", "tip": "🐟" },
+    { "word": "猫", "pinyin": "mao", "tip": "🐱" },
+    { "word": "狗", "pinyin": "gou", "tip": "🐶" },
+    // 日常用品
+    { "word": "书", "pinyin": "shu", "tip": "📖" },
+    { "word": "笔", "pinyin": "bi", "tip": "🖊️" },
+    { "word": "衣", "pinyin": "yi", "tip": "👕" },
+    { "word": "鞋", "pinyin": "xie", "tip": "👟" },
 ]
 // 幼儿园常见字体
 
