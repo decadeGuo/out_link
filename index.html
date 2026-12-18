@@ -339,7 +339,7 @@
       var isLocal = !!item.local;
       button.disabled = isLocal ? false : !resolveUrl(item.url);
       button.addEventListener('click', function () {
-        // 本地页面直接加载，不做地址校验，也不记入外部地址历史
+        // 快捷地址属于固定入口，直接跳转，不计入历史记录
         if (isLocal) {
           window.location.href = item.local;
           return;
@@ -350,7 +350,6 @@
           return;
         }
         input.value = target;
-        rememberUrl(target);
         window.location.href = target;
       });
       shortcuts.appendChild(button);
