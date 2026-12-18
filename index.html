@@ -143,9 +143,48 @@
     border-radius: 6px;
   }
   .history-item.pinned .pin { color: #1677ff; border-color: #bcd9ff; }
+  .jumping {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 99;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 24px;
+    background: rgba(255, 255, 255, .88);
+    text-align: center;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #1d2129;
+  }
+  .jumping.show { display: flex; }
+  .jumping-msg {
+    white-space: pre-line;
+    word-break: break-all;
+  }
+  .jump-cancel {
+    display: none;
+    padding: 10px 24px;
+    font-size: 16px;
+    color: #1d2129;
+    background: #fff;
+    border: 1px solid #d0d3d9;
+    border-radius: 10px;
+  }
+  .jump-cancel:active { background: #f2f3f5; }
+  .jumping.cancellable .jump-cancel { display: inline-block; }
 </style>
 </head>
 <body>
+  <div class="jumping" id="jumping">
+    <div class="jumping-msg" id="jumping-msg">正在跳转…</div>
+    <button class="jump-cancel" id="jump-cancel" type="button">取消跳转</button>
+  </div>
   <div class="wrap">
     <form class="bar" id="form" autocomplete="off">
       <input id="url" type="text" inputmode="url" placeholder="">
@@ -182,6 +221,59 @@
     var historyBox = document.getElementById('history');
     var historyList = document.getElementById('history-list');
     var clearButton = document.getElementById('clear-history');
+    var jumping = document.getElementById('jumping');
+    var jumpingMsg = document.getElementById('jumping-msg');
+    var jumpCancel = document.getElementById('jump-cancel');
+    var JUMP_CANCEL_DELAY = 10000;
+    var jumpStartTimer = null;
+    var jumpCancelTimer = null;
+
+    function clearJumpTimers() {
+      if (jumpStartTimer) {
+        clearTimeout(jumpStartTimer);
+        jumpStartTimer = null;
+      }
+      if (jumpCancelTimer) {
+        clearTimeout(jumpCancelTimer);
+        jumpCancelTimer = null;
+      }
+    }
+
+    function hideJumping() {
+      clearJumpTimers();
+      jumping.classList.remove('show');
+      jumping.classList.remove('cancellable');
+      jumpingMsg.textContent = '正在跳转…';
+    }
+
+    // 跳转前先显示提示，短暂延迟保证提示能画出来；超过 10s 还没跳走则允许取消
+    function jumpTo(target) {
+      clearJumpTimers();
+      jumpingMsg.textContent = '正在跳转…\n' + target;
+      jumping.classList.add('show');
+      jumping.classList.remove('cancellable');
+      jumpStartTimer = setTimeout(function () {
+        jumpStartTimer = null;
+        window.location.href = target;
+      }, 100);
+      jumpCancelTimer = setTimeout(function () {
+        jumpCancelTimer = null;
+        jumpingMsg.textContent = '跳转时间较长，可取消跳转\n' + target;
+        jumping.classList.add('cancellable');
+      }, JUMP_CANCEL_DELAY);
+    }
+
+    jumpCancel.addEventListener('click', function () {
+      // 中断正在进行的跳转，恢复当前页面
+      try {
+        window.stop();
+      } catch (error) {
+        // 忽略不支持的情况
+      }
+      hideJumping();
+    });
+
+    window.addEventListener('pageshow', hideJumping);
 
     function resolveUrl(value) {
       value = String(value || '').trim();
@@ -297,7 +389,7 @@
           event.preventDefault();
           input.value = item.url;
           rememberUrl(item.url);
-          window.location.href = item.url;
+          jumpTo(item.url);
         });
 
         var pinButton = document.createElement('button');
@@ -341,7 +433,7 @@
       button.addEventListener('click', function () {
         // 快捷地址属于固定入口，直接跳转，不计入历史记录
         if (isLocal) {
-          window.location.href = item.local;
+          jumpTo(item.local);
           return;
         }
         var target = resolveUrl(item.url);
@@ -350,7 +442,7 @@
           return;
         }
         input.value = target;
-        window.location.href = target;
+        jumpTo(target);
       });
       shortcuts.appendChild(button);
     });
@@ -368,7 +460,7 @@
       }
       input.value = target;
       rememberUrl(target);
-      window.location.href = target;
+      jumpTo(target);
     });
 
     renderHistory();
