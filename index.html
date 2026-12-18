@@ -1,20 +1,378 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>芯宇识字</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>地址跳转</title>
+<style>
+  * { box-sizing: border-box; }
+  html { min-height: 100%; }
+  body {
+    min-height: 100%;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    background: #f5f6f8;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 480px;
+    margin: auto 0;
+  }
+  .bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+    padding: 12px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+  }
+  .bar input {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    padding: 0 16px;
+    font-size: 17px;
+    color: #1d2129;
+    background: #fff;
+    border: 1px solid #d0d3d9;
+    border-radius: 10px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .bar input:focus { border-color: #1677ff; }
+  .bar button {
+    flex: none;
+    width: 100%;
+    height: 50px;
+    padding: 0 18px;
+    font-size: 17px;
+    color: #fff;
+    background: #1677ff;
+    border: 0;
+    border-radius: 10px;
+  }
+  .bar button:active { background: #0e5fd8; }
+  .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .shortcuts button {
+    flex: 1 1 calc(50% - 4px);
+    height: 42px;
+    padding: 0 10px;
+    font-size: 14px;
+    color: #1d2129;
+    background: #f2f3f5;
+    border-radius: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shortcuts button:active { background: #e5e6eb; }
+  .shortcuts button:disabled { color: #b8bcc4; background: #f7f8fa; }
+  .history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+  }
+  .history[hidden] { display: none; }
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #8a8f99;
+  }
+  .history-head button {
+    padding: 0;
+    font-size: 13px;
+    color: #8a8f99;
+    background: none;
+    border: 0;
+  }
+  .history-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #f7f8fa;
+    border-radius: 8px;
+  }
+  .history-item.pinned { background: #eef5ff; }
+  .history-link {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    color: #1d2129;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-item button {
+    flex: none;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: #4e5969;
+    background: #fff;
+    border: 1px solid #e5e6eb;
+    border-radius: 6px;
+  }
+  .history-item.pinned .pin { color: #1677ff; border-color: #bcd9ff; }
+</style>
 </head>
 <body>
-<div id="app"></div>
+  <div class="wrap">
+    <form class="bar" id="form" autocomplete="off">
+      <input id="url" type="text" inputmode="url" placeholder="">
+      <button type="submit">跳转</button>
+      <div class="shortcuts" id="shortcuts"></div>
+    </form>
 
-<!-- 入口只需要这一个文件：页面结构 / 逻辑 / 样式 / 字库
-     全部在 loader.js 的清单里动态加载，同源优先（见 js/loader.js 的 remoteBases）。
-     loader.js 是唯一必须跟本文件放在一起的文件，别再给它加脚本兜底：
-     它要是没加载上，能兜底的那段代码自己也没跑起来。
-     5g源：https://file.5gzhike.com/al_yw_test/excel/2024/9/10/index.html
-     github源：https://decadeguo.github.io/out_link/index.html
-     -->
-<script src="./js/loader.js"></script>
+    <section class="history" id="history" hidden>
+      <div class="history-head">
+        <span>历史地址</span>
+        <button type="button" id="clear-history">清空</button>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    /* ---------- 快捷地址配置：填好 url 即可启用，留空时入口为禁用状态；local 为本地页面相对路径 ---------- */
+    var SHORTCUTS = [
+      { name: '芯宇识字', local: './xinyu.html' },
+      { name: '好好看', url: 'https://www.hhkan2.com/' },
+      { name: '电影天堂', url: 'https://web.aa4747.lol/' },
+      { name: '油管', url: 'https://www.youtube.com/' },
+      { name: '4kvm', url: 'https://4kvm.site' },
+    ];
+
+    /* ---------- 历史地址：存在浏览器本地缓存，置顶的排在最前 ---------- */
+    var HISTORY_KEY = 'gaokao_jump_history';
+    var HISTORY_LIMIT = 20;
+
+    var form = document.getElementById('form');
+    var input = document.getElementById('url');
+    var shortcuts = document.getElementById('shortcuts');
+    var historyBox = document.getElementById('history');
+    var historyList = document.getElementById('history-list');
+    var clearButton = document.getElementById('clear-history');
+
+    function resolveUrl(value) {
+      value = String(value || '').trim();
+      if (!value) {
+        return '';
+      }
+      // 没写协议时默认补 https://，用户显式写 http:// 也保留
+      if (!/^https?:\/\//i.test(value)) {
+        value = 'https://' + value;
+      }
+      var parsed;
+      try {
+        parsed = new URL(value);
+      } catch (error) {
+        return '';
+      }
+      // 只允许 http/https，避免 javascript: 之类的地址被执行
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return '';
+      }
+      return parsed.href;
+    }
+
+    function loadHistory() {
+      var items;
+      try {
+        items = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch (error) {
+        items = [];
+      }
+      if (!Array.isArray(items)) {
+        return [];
+      }
+      var result = [];
+      items.forEach(function (item) {
+        if (!item || typeof item.url !== 'string') {
+          return;
+        }
+        var url = resolveUrl(item.url);
+        if (!url) {
+          return;
+        }
+        result.push({ url: url, pinned: !!item.pinned, time: Number(item.time) || 0 });
+      });
+      return result;
+    }
+
+    function saveHistory(items) {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+      } catch (error) {
+        // 本地缓存不可用时只影响历史记录，不影响跳转
+      }
+    }
+
+    function sortedHistory(items) {
+      return items.slice().sort(function (left, right) {
+        if (!!left.pinned !== !!right.pinned) {
+          return left.pinned ? -1 : 1;
+        }
+        return right.time - left.time;
+      });
+    }
+
+    function rememberUrl(url) {
+      var items = loadHistory();
+      var pinned = false;
+      // 同一地址只保留一条记录，并沿用原来的置顶状态
+      items = items.filter(function (item) {
+        if (item.url === url) {
+          pinned = item.pinned;
+          return false;
+        }
+        return true;
+      });
+      items.push({ url: url, pinned: pinned, time: Date.now() });
+      saveHistory(sortedHistory(items).slice(0, HISTORY_LIMIT));
+      renderHistory();
+    }
+
+    function togglePin(url) {
+      var items = loadHistory();
+      items.forEach(function (item) {
+        if (item.url === url) {
+          item.pinned = !item.pinned;
+        }
+      });
+      saveHistory(sortedHistory(items));
+      renderHistory();
+    }
+
+    function removeHistory(url) {
+      saveHistory(loadHistory().filter(function (item) {
+        return item.url !== url;
+      }));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      var items = sortedHistory(loadHistory());
+      historyList.innerHTML = '';
+      historyBox.hidden = !items.length;
+      items.forEach(function (item) {
+        var row = document.createElement('li');
+        row.className = 'history-item' + (item.pinned ? ' pinned' : '');
+
+        var link = document.createElement('a');
+        link.className = 'history-link';
+        link.href = item.url;
+        link.textContent = item.url;
+        link.title = item.url;
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          input.value = item.url;
+          rememberUrl(item.url);
+          window.location.href = item.url;
+        });
+
+        var pinButton = document.createElement('button');
+        pinButton.type = 'button';
+        pinButton.className = 'pin';
+        pinButton.textContent = item.pinned ? '取消置顶' : '置顶';
+        pinButton.addEventListener('click', function () {
+          togglePin(item.url);
+        });
+
+        var removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.textContent = '删除';
+        removeButton.addEventListener('click', function () {
+          removeHistory(item.url);
+        });
+
+        row.appendChild(link);
+        row.appendChild(pinButton);
+        row.appendChild(removeButton);
+        historyList.appendChild(row);
+      });
+    }
+
+    clearButton.addEventListener('click', function () {
+      if (!loadHistory().length) {
+        return;
+      }
+      if (confirm('清空全部历史地址？')) {
+        saveHistory([]);
+        renderHistory();
+      }
+    });
+
+    SHORTCUTS.forEach(function (item) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.name;
+      var isLocal = !!item.local;
+      button.disabled = isLocal ? false : !resolveUrl(item.url);
+      button.addEventListener('click', function () {
+        // 本地页面直接加载，不做地址校验，也不记入外部地址历史
+        if (isLocal) {
+          window.location.href = item.local;
+          return;
+        }
+        var target = resolveUrl(item.url);
+        if (!target) {
+          alert('快捷地址配置不正确');
+          return;
+        }
+        input.value = target;
+        rememberUrl(target);
+        window.location.href = target;
+      });
+      shortcuts.appendChild(button);
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!input.value.trim()) {
+        input.focus();
+        return;
+      }
+      var target = resolveUrl(input.value);
+      if (!target) {
+        alert('地址格式不正确，仅支持 http/https 地址');
+        return;
+      }
+      input.value = target;
+      rememberUrl(target);
+      window.location.href = target;
+    });
+
+    renderHistory();
+  </script>
 </body>
 </html>
